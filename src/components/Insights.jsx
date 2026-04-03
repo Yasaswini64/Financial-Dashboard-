@@ -90,25 +90,25 @@ const Insights = ({ transactions, summary }) => {
   ];
 
   return (
-    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-      <h2 className="text-xl font-bold text-gray-900 mb-5">Quick Insights</h2>
+    <div className="card">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Insights</h2>
 
       {/* GRAPH + LEGEND */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         {/* Graph */}
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 transition-all duration-200 hover:shadow-md hover:-translate-y-1">
-          <h3 className="text-md font-semibold text-gray-900 mb-3">
+        <div className="card">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">
             🥧 Spending Distribution
           </h3>
 
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
                 data={spendingData}
                 cx="50%"
                 cy="50%"
-                innerRadius={50}
-                outerRadius={70}
+                innerRadius={85}
+                outerRadius={125}
                 dataKey="value"
               >
                 {spendingData.map((entry, index) => (
@@ -131,11 +131,11 @@ const Insights = ({ transactions, summary }) => {
             return (
               <div
                 key={item.name}
-                className="flex justify-between items-center text-sm"
+                className="flex justify-between items-center text-sm list-item"
               >
                 <div className="flex items-center gap-2">
                   <div
-                    className="w-3 h-3 rounded-full"
+                    className="w-2.5 h-2.5 rounded-full"
                     style={{
                       backgroundColor: COLORS[index % COLORS.length],
                     }}
@@ -151,53 +151,48 @@ const Insights = ({ transactions, summary }) => {
       </div>
 
       {/* CARDS */}
-      <div
-        className="grid grid-cols-1 md:grid-cols-2 gap-4
-      "
-      >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {insights.map((insight, index) => (
-          <div key={insight.title}>
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
-              <div className="flex items-start justify-between mb-4">
-                <div
-                  className={`p-2 rounded-lg bg-gradient-to-r ${insight.color}`}
-                >
-                  <span>{insight.icon}</span>
-                </div>
-
-                <div className="text-right">
-                  <p className="text-xl font-bold text-gray-900">
-                    {insight.value}
-                  </p>
-                  <p className="text-xs text-gray-500">{insight.amount}</p>
-                </div>
+          <div key={insight.title} className="card">
+            <div className="flex items-start justify-between mb-3">
+              <div
+                className={`p-2 rounded-lg bg-gradient-to-r ${insight.color}`}
+              >
+                <span>{insight.icon}</span>
               </div>
 
-              <h4 className="font-semibold text-gray-900 text-sm mb-2">
-                {insight.title}
-              </h4>
-
-              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                <div
-                  className={`h-full bg-gradient-to-r ${insight.color}`}
-                  style={{
-                    width: `${Math.min((index + 1) * 20, 80)}%`,
-                  }}
-                />
+              <div className="text-right">
+                <p className="text-lg font-bold text-gray-900">
+                  {insight.value}
+                </p>
+                <p className="text-xs text-gray-500">{insight.amount}</p>
               </div>
+            </div>
+
+            <h4 className="font-semibold text-gray-900 text-sm mb-2">
+              {insight.title}
+            </h4>
+
+            <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <div
+                className={`h-full bg-gradient-to-r ${insight.color}`}
+                style={{
+                  width: `${Math.min((index + 1) * 20, 80)}%`,
+                }}
+              />
             </div>
           </div>
         ))}
       </div>
 
       {/* Bottom */}
-      <div className="space-y-3 mt-5">
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+      <div className="space-y-2 mt-4">
+        <div className="card">
           <h4 className="font-semibold text-gray-900">Monthly Growth</h4>
-          <p className="text-xl font-bold text-emerald-700">+18.2%</p>
+          <p className="text-lg font-bold text-emerald-700">+18.2%</p>
         </div>
 
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+        <div className="card">
           <h4 className="font-semibold text-gray-900 mb-1">💡 Quick Tip</h4>
           <p className="text-sm text-gray-700">
             Your top spending category is{" "}

@@ -11,7 +11,6 @@ import {
 import SummaryCard from "./SummaryCard";
 
 const DashboardOverview = ({ summary }) => {
-  // Mock trend data
   const trendData = [
     { month: "Jan", balance: 2450 },
     { month: "Feb", balance: 2800 },
@@ -19,6 +18,7 @@ const DashboardOverview = ({ summary }) => {
     { month: "Apr", balance: 3200 },
     { month: "May", balance: 2980 },
   ];
+
   const topCategories = summary?.spendingByCategory
     ? Object.entries(summary.spendingByCategory)
         .sort(([, a], [, b]) => b - a)
@@ -27,9 +27,9 @@ const DashboardOverview = ({ summary }) => {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <SummaryCard
           title="Total Balance"
           value={summary.totalBalance}
@@ -54,13 +54,14 @@ const DashboardOverview = ({ summary }) => {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Balance Trend */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="card hover:shadow-md">
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">
             Balance Trend
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
+
+          <ResponsiveContainer width="100%" height={240}>
             <LineChart data={trendData}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="month" />
@@ -70,7 +71,7 @@ const DashboardOverview = ({ summary }) => {
                 type="monotone"
                 dataKey="balance"
                 stroke="#3B82F6"
-                strokeWidth={3}
+                strokeWidth={2}
                 dot={{ fill: "#3B82F6", strokeWidth: 2 }}
               />
             </LineChart>
@@ -78,19 +79,24 @@ const DashboardOverview = ({ summary }) => {
         </div>
 
         {/* Spending Breakdown */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">
+        <div className="card hover:shadow-md">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Top Spending Categories
           </h3>
-          <div className="space-y-4">
-            {topCategories.map(({ category, amount }, index) => (
-              <div key={category} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+
+          <div className="space-y-3">
+            {topCategories.map(({ category, amount }) => (
+              <div
+                key={category}
+                className="flex items-center justify-between list-item"
+              >
+                <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-gradient-to-r from-purple-400 to-pink-400" />
                   <span className="font-medium text-gray-900">{category}</span>
                 </div>
-                <span className="font-bold text-gray-900">
-                  ₹{amount.toLocaleString()} ✅
+
+                <span className="font-semibold text-gray-900">
+                  ₹{amount.toLocaleString()}
                 </span>
               </div>
             ))}
