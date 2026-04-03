@@ -187,16 +187,18 @@ const Insights = ({ transactions, summary }) => {
 
       {/* Bottom */}
       <div className="space-y-2 mt-4">
-        <div className="card">
-          <h4 className="font-semibold text-gray-900">Monthly Growth</h4>
+        {/* Monthly Growth */}
+        <div className="card bg-emerald-50 border border-emerald-200">
+          <h4 className="font-semibold text-emerald-900">Monthly Growth</h4>
           <p className="text-lg font-bold text-emerald-700">+18.2%</p>
         </div>
 
-        <div className="card">
-          <h4 className="font-semibold text-gray-900 mb-1">💡 Quick Tip</h4>
+        {/* Quick Tip */}
+        <div className="card bg-yellow-50 border border-yellow-200">
+          <h4 className="font-semibold text-yellow-900 mb-1">💡 Quick Tip</h4>
           <p className="text-sm text-gray-700">
             Your top spending category is{" "}
-            <span className="font-semibold text-orange-700">
+            <span className="font-semibold text-orange-600">
               {highestSpendingCategory?.name || "Food & Dining"}
             </span>
           </p>
