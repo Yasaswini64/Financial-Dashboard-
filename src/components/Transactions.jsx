@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ArrowUpRight,
   ArrowDownLeft,
@@ -20,6 +19,7 @@ const Transactions = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
   const [editingId, setEditingId] = useState(null);
 
   // ✅ DROPDOWN STATES
@@ -43,6 +43,18 @@ const Transactions = ({
     key: "",
     direction: "asc",
   });
+
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setOpenType(false);
+      setOpenCategory(false);
+      setOpenTime(false);
+    };
+
+    window.addEventListener("click", handleClickOutside);
+
+    return () => window.removeEventListener("click", handleClickOutside);
+  }, []);
   // ✅ HANDLE INPUT CHANGE
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -64,8 +76,10 @@ const Transactions = ({
 
     if (editingId) {
       onUpdateTransaction({ ...newData, id: editingId });
+      setToastMessage("Transaction updated successfully!");
     } else {
       onAddTransaction(newData);
+      setToastMessage("Transaction added successfully!");
     }
 
     setShowModal(false);
@@ -123,7 +137,7 @@ const Transactions = ({
     <div className="space-y-5">
       {showToast && (
         <div className="fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded shadow z-50">
-          Transaction added successfully!
+          {toastMessage}
         </div>
       )}
 
@@ -257,7 +271,11 @@ const Transactions = ({
         />
 
         {/* TYPE */}
-        <div className="relative inline-block">
+
+        <div
+          className="relative inline-block"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             onClick={() => {
               setOpenType(!openType);
@@ -292,7 +310,10 @@ const Transactions = ({
         </div>
 
         {/* CATEGORY */}
-        <div className="relative inline-block">
+        <div
+          className="relative inline-block"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             onClick={() => {
               setOpenCategory(!openCategory);
@@ -339,7 +360,10 @@ const Transactions = ({
         </div>
 
         {/* TIME */}
-        <div className="relative inline-block">
+        <div
+          className="relative inline-block"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             onClick={() => {
               setOpenTime(!openTime);
