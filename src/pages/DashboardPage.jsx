@@ -63,30 +63,48 @@ const DashboardPage = ({ setActivePage }) => {
           <h2 className="text-3xl font-bold">₹36,403</h2>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow">
-          <div className="flex justify-between mb-3">
-            <p className="text-sm text-gray-500">TOTAL INCOME</p>
+        <div className="bg-white p-6 rounded-2xl shadow relative">
+          {/* Title */}
+          <p className="text-sm text-gray-500 mb-2">TOTAL INCOME</p>
+
+          {/* Value */}
+          <h2 className="text-2xl font-bold">₹70,807</h2>
+
+          {/* Last Month */}
+          <p className="text-green-500 text-sm mt-1">+2.4% vs last month</p>
+
+          {/* Icon aligned with last month text */}
+          <div className="absolute right-6 bottom-6">
             <TrendingUp size={18} className="text-gray-400" />
           </div>
-          <h2 className="text-2xl font-bold">₹70,807</h2>
-          <p className="text-green-500 text-sm mt-1">+2.4% vs last month</p>
         </div>
+        <div className="bg-white p-6 rounded-2xl shadow relative">
+          {/* Title */}
+          <p className="text-sm text-gray-500 mb-2">TOTAL EXPENSES</p>
 
-        <div className="bg-white p-6 rounded-2xl shadow">
-          <div className="flex justify-between mb-3">
-            <p className="text-sm text-gray-500">TOTAL EXPENSES</p>
+          {/* Value */}
+          <h2 className="text-2xl font-bold">₹34,404</h2>
+
+          {/* Last Month */}
+          <p className="text-red-500 text-sm mt-1">+8.8% vs last month</p>
+
+          {/* Icon aligned with last month text */}
+          <div className="absolute right-6 bottom-6">
             <TrendingDown size={18} className="text-gray-400" />
           </div>
-          <h2 className="text-2xl font-bold">₹34,404</h2>
-          <p className="text-red-500 text-sm mt-1">+8.8% vs last month</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow">
-          <div className="flex justify-between mb-3">
-            <p className="text-sm text-gray-500">SAVINGS RATE</p>
+        <div className="bg-white p-6 rounded-2xl shadow relative">
+          {/* Title */}
+          <p className="text-sm text-gray-500 mb-2">SAVINGS RATE</p>
+
+          {/* Value */}
+          <h2 className="text-2xl font-bold">51.4%</h2>
+
+          {/* Icon aligned EXACTLY with number */}
+          <div className="absolute right-6 top-[52%] -translate-y-1/2">
             <PiggyBank size={18} className="text-gray-400" />
           </div>
-          <h2 className="text-2xl font-bold">51.4%</h2>
         </div>
       </div>
 
