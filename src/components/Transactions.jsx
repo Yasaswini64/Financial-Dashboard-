@@ -20,6 +20,15 @@ const Transactions = ({
   const [showModal, setShowModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
 
+  // ✅ DROPDOWN STATES
+  const [openType, setOpenType] = useState(false);
+  const [openCategory, setOpenCategory] = useState(false);
+  const [openTime, setOpenTime] = useState(false);
+
+  const [selectedType, setSelectedType] = useState("All Types");
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [selectedTime, setSelectedTime] = useState("All Time");
+
   const [formData, setFormData] = useState({
     description: "",
     type: "expense",
@@ -42,35 +51,6 @@ const Transactions = ({
       day: "2-digit",
       month: "short",
       year: "numeric",
-    });
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!formData.description || !formData.amount || !formData.date) return;
-
-    onAddTransaction({
-      ...formData,
-      amount:
-        formData.type === "expense"
-          ? -Math.abs(formData.amount)
-          : Math.abs(formData.amount),
-    });
-
-    setShowModal(false);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
-
-    setFormData({
-      description: "",
-      type: "expense",
-      amount: "",
-      category: "Food & Dining",
-      date: "",
     });
   };
 
@@ -110,7 +90,7 @@ const Transactions = ({
       {/* HEADER */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Transactions</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Transactions</h1>
           <p className="text-gray-500 text-sm">
             {transactions.length} transactions found
           </p>
@@ -126,16 +106,141 @@ const Transactions = ({
         )}
       </div>
 
-      {/* SEARCH */}
-      <div className="flex flex-wrap gap-3">
+      {/* SEARCH + FILTERS */}
+      <div className="flex flex-wrap gap-3 items-center">
         <input
           type="text"
           placeholder="Search transactions..."
           onChange={(e) => onSearch(e.target.value)}
           className="flex-1 min-w-[250px] px-4 py-2 rounded-xl border border-gray-200 bg-white shadow-sm"
         />
+
+        {/* TYPE */}
+        <div className="relative inline-block">
+          <button
+            onClick={() => {
+              setOpenType(!openType);
+              setOpenCategory(false);
+              setOpenTime(false);
+            }}
+            className="px-4 py-2 rounded-xl bg-white border border-gray-200 shadow-sm"
+          >
+            {selectedType}
+          </button>
+
+          {openType && (
+            <div className="absolute top-12 left-0 w-full min-w-max bg-white rounded-xl shadow-md p-2 z-50">
+              {["All Types", "Income", "Expense"].map((item) => (
+                <div
+                  key={item}
+                  onClick={() => {
+                    setSelectedType(item);
+                    setOpenType(false);
+                  }}
+                  className={`px-3 py-2 rounded-lg cursor-pointer ${
+                    selectedType === item
+                      ? "bg-emerald-500 text-white"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* CATEGORY */}
+        <div className="relative inline-block">
+          <button
+            onClick={() => {
+              setOpenCategory(!openCategory);
+              setOpenType(false);
+              setOpenTime(false);
+            }}
+            className="px-4 py-2 rounded-xl bg-white border border-gray-200 shadow-sm"
+          >
+            {selectedCategory}
+          </button>
+
+          {openCategory && (
+            <div className="absolute top-12 left-0 w-full min-w-max bg-white rounded-xl shadow-md p-2 z-50">
+              {[
+                "All Categories",
+                "Food & Dining",
+                "Transportation",
+                "Shopping",
+                "Entertainment",
+                "Healthcare",
+                "Utilities",
+                "Rent",
+                "Education",
+                "Travel",
+                "Subscriptions",
+              ].map((item) => (
+                <div
+                  key={item}
+                  onClick={() => {
+                    setSelectedCategory(item);
+                    setOpenCategory(false);
+                  }}
+                  className={`px-3 py-2 rounded-lg cursor-pointer ${
+                    selectedCategory === item
+                      ? "bg-emerald-500 text-white"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* TIME */}
+        <div className="relative inline-block">
+          <button
+            onClick={() => {
+              setOpenTime(!openTime);
+              setOpenType(false);
+              setOpenCategory(false);
+            }}
+            className="px-4 py-2 rounded-xl bg-white border border-gray-200 shadow-sm"
+          >
+            {selectedTime}
+          </button>
+
+          {openTime && (
+            <div className="absolute top-12 right-0 w-full min-w-max bg-white rounded-xl shadow-md p-2 z-50">
+              {[
+                "All Time",
+                "Last 7 Days",
+                "Last 30 Days",
+                "Last 90 Days",
+                "Last 6 Months",
+                "Last Year",
+              ].map((item) => (
+                <div
+                  key={item}
+                  onClick={() => {
+                    setSelectedTime(item);
+                    setOpenTime(false);
+                  }}
+                  className={`px-3 py-2 rounded-lg cursor-pointer ${
+                    selectedTime === item
+                      ? "bg-emerald-500 text-white"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
+      {/* ⛔ REST OF YOUR CODE UNCHANGED */}
       {/* ================= MOBILE VIEW ================= */}
       <div className="space-y-3 md:hidden">
         {sortedTransactions.map((t) => {
