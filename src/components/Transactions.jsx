@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useEffect } from "react";
 import {
   ArrowUpRight,
   ArrowDownLeft,
@@ -19,6 +20,7 @@ const Transactions = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   // ✅ DROPDOWN STATES
   const [openType, setOpenType] = useState(false);
@@ -41,7 +43,45 @@ const Transactions = ({
     key: "",
     direction: "asc",
   });
+  // ✅ HANDLE INPUT CHANGE
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
+  // ✅ HANDLE SUBMIT (ADD + EDIT)
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!formData.description || !formData.amount || !formData.date) return;
+
+    const newData = {
+      ...formData,
+      amount:
+        formData.type === "expense"
+          ? -Math.abs(formData.amount)
+          : Math.abs(formData.amount),
+    };
+
+    if (editingId) {
+      onUpdateTransaction({ ...newData, id: editingId });
+    } else {
+      onAddTransaction(newData);
+    }
+
+    setShowModal(false);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
+
+    setFormData({
+      description: "",
+      type: "expense",
+      amount: "",
+      category: "Food & Dining",
+      date: "",
+    });
+
+    setEditingId(null);
+  };
   const getRandomDate = () => {
     const start = new Date("2026-01-01").getTime();
     const end = new Date("2026-04-05").getTime();
@@ -95,10 +135,111 @@ const Transactions = ({
             {transactions.length} transactions found
           </p>
         </div>
+        {/* ================= ADD TRANSACTION MODAL ================= */}
+        {showModal && (
+          <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-2xl w-[90%] max-w-md shadow-lg">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold">
+                  {editingId ? "Edit Transaction" : "Add Transaction"}
+                </h2>
+                <button onClick={() => setShowModal(false)}>✕</button>
+              </div>
 
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Description */}
+                <div>
+                  <label className="text-sm font-medium">Description</label>
+                  <input
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    placeholder="e.g. Coffee at Starbucks"
+                    required
+                    className="w-full px-4 py-2 rounded-xl border"
+                  />
+                </div>
+
+                {/* Type + Amount */}
+                <div className="flex gap-3">
+                  <select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    className="flex-1 px-3 py-2 border rounded-xl"
+                  >
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+
+                  <input
+                    name="amount"
+                    type="number"
+                    value={formData.amount}
+                    onChange={handleChange}
+                    placeholder="0.00"
+                    required
+                    className="flex-1 px-3 py-2 border rounded-xl"
+                  />
+                </div>
+
+                {/* Category + Date */}
+                <div className="flex gap-3">
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="flex-1 px-3 py-2 border rounded-xl"
+                  >
+                    <option>Food & Dining</option>
+                    <option>Transportation</option>
+                    <option>Shopping</option>
+                    <option>Entertainment</option>
+                    <option>Healthcare</option>
+                    <option>Utilities</option>
+                    <option>Rent</option>
+                    <option>Education</option>
+                    <option>Travel</option>
+                    <option>Subscriptions</option>
+                  </select>
+
+                  <input
+                    name="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    required
+                    className="flex-1 px-3 py-2 border rounded-xl"
+                  />
+                </div>
+
+                {/* Buttons */}
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-4 py-2 border rounded-xl"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-purple-600 text-white rounded-xl"
+                  >
+                    {editingId ? "Update Transaction" : "Add Transaction"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
         {isAdmin && (
           <button
-            onClick={() => setShowModal(true)}
+            onClick={() => {
+              setShowModal(true);
+              setEditingId(null);
+            }}
             className="bg-purple-600 text-white px-4 py-2 rounded-lg"
           >
             + Add Transaction
@@ -287,8 +428,24 @@ const Transactions = ({
 
                 {isAdmin && (
                   <div className="hidden group-hover:flex justify-end gap-2 mt-1">
-                    <Pencil size={14} />
-                    <Trash2 size={14} className="text-red-500" />
+                    <Pencil
+                      size={14}
+                      className="cursor-pointer"
+                      onClick={() => {
+                        setFormData({
+                          ...t,
+                          amount: Math.abs(t.amount),
+                        });
+                        setEditingId(t.id);
+                        setShowModal(true);
+                      }}
+                    />
+
+                    <Trash2
+                      size={14}
+                      className="text-red-500 cursor-pointer"
+                      onClick={() => onDeleteTransaction(t.id)}
+                    />
                   </div>
                 )}
               </div>
@@ -362,8 +519,24 @@ const Transactions = ({
 
                   {isAdmin && (
                     <div className="hidden group-hover:flex gap-2">
-                      <Pencil size={16} />
-                      <Trash2 size={16} className="text-red-500" />
+                      <Pencil
+                        size={16}
+                        className="cursor-pointer"
+                        onClick={() => {
+                          setFormData({
+                            ...t,
+                            amount: Math.abs(t.amount),
+                          });
+                          setEditingId(t.id);
+                          setShowModal(true);
+                        }}
+                      />
+
+                      <Trash2
+                        size={16}
+                        className="text-red-500 cursor-pointer"
+                        onClick={() => onDeleteTransaction(t.id)}
+                      />
                     </div>
                   )}
                 </div>
