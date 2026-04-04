@@ -12,7 +12,9 @@ import {
 } from "recharts";
 import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
 
-const DashboardPage = () => {
+const DashboardPage = ({ setActivePage }) => {
+  // ✅ added prop
+
   const data = [
     { name: "Jan", income: 6800, expense: 2700 },
     { name: "Feb", income: 6000, expense: 2800 },
@@ -53,7 +55,6 @@ const DashboardPage = () => {
 
       {/* CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-        {/* BALANCE */}
         <div className="bg-gradient-to-r from-purple-600 to-indigo-500 text-white p-6 rounded-2xl shadow">
           <div className="flex justify-between items-center mb-3">
             <p className="text-sm">TOTAL BALANCE</p>
@@ -62,7 +63,6 @@ const DashboardPage = () => {
           <h2 className="text-3xl font-bold">₹36,403</h2>
         </div>
 
-        {/* INCOME */}
         <div className="bg-white p-6 rounded-2xl shadow">
           <div className="flex justify-between mb-3">
             <p className="text-sm text-gray-500">TOTAL INCOME</p>
@@ -72,7 +72,6 @@ const DashboardPage = () => {
           <p className="text-green-500 text-sm mt-1">+2.4% vs last month</p>
         </div>
 
-        {/* EXPENSE */}
         <div className="bg-white p-6 rounded-2xl shadow">
           <div className="flex justify-between mb-3">
             <p className="text-sm text-gray-500">TOTAL EXPENSES</p>
@@ -82,7 +81,6 @@ const DashboardPage = () => {
           <p className="text-red-500 text-sm mt-1">+8.8% vs last month</p>
         </div>
 
-        {/* SAVINGS */}
         <div className="bg-white p-6 rounded-2xl shadow">
           <div className="flex justify-between mb-3">
             <p className="text-sm text-gray-500">SAVINGS RATE</p>
@@ -94,7 +92,6 @@ const DashboardPage = () => {
 
       {/* CHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* AREA CHART */}
         <div className="bg-white p-6 rounded-2xl shadow">
           <h3 className="font-semibold text-gray-900">Balance Trend</h3>
           <p className="text-sm text-gray-500 mb-3">
@@ -106,7 +103,6 @@ const DashboardPage = () => {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip formatter={(v) => formatCurrency(v)} />
-
               <Area
                 type="monotone"
                 dataKey="income"
@@ -114,7 +110,6 @@ const DashboardPage = () => {
                 fill="#6D5BD0"
                 fillOpacity={0.15}
               />
-
               <Area
                 type="monotone"
                 dataKey="expense"
@@ -126,7 +121,6 @@ const DashboardPage = () => {
           </ResponsiveContainer>
         </div>
 
-        {/* DONUT */}
         <div className="bg-white p-6 rounded-2xl shadow">
           <h3 className="font-semibold">Spending Breakdown</h3>
           <p className="text-sm text-gray-500 mb-4">Top expense categories</p>
@@ -145,7 +139,6 @@ const DashboardPage = () => {
               </Pie>
             </PieChart>
 
-            {/* LEGEND */}
             <div className="space-y-2">
               {pieData.map((item) => (
                 <div
@@ -174,7 +167,12 @@ const DashboardPage = () => {
             <h3 className="font-semibold">Recent Transactions</h3>
             <p className="text-sm text-gray-500">Latest activity</p>
           </div>
-          <span className="text-purple-600 text-sm cursor-pointer">
+
+          {/* ✅ FIXED */}
+          <span
+            onClick={() => setActivePage("transactions")}
+            className="text-purple-600 text-sm cursor-pointer"
+          >
             View all →
           </span>
         </div>

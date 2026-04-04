@@ -17,9 +17,7 @@ const Transactions = ({
   onDeleteTransaction,
   isAdmin,
 }) => {
-  // ✅ STATES
   const [showModal, setShowModal] = useState(false);
-  const [activeRow, setActiveRow] = useState(null);
   const [showToast, setShowToast] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -35,18 +33,29 @@ const Transactions = ({
     direction: "asc",
   });
 
-  // ✅ INPUT
+  // ✅ RANDOM DATE GENERATOR
+  const getRandomDate = () => {
+    const start = new Date("2026-01-01").getTime();
+    const end = new Date("2026-04-05").getTime();
+    const random = new Date(start + Math.random() * (end - start));
+
+    return random.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  // INPUT
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // ✅ SUBMIT
+  // SUBMIT
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!formData.description || !formData.amount || !formData.date) {
-      return;
-    }
+    if (!formData.description || !formData.amount || !formData.date) return;
 
     onAddTransaction({
       ...formData,
@@ -69,14 +78,12 @@ const Transactions = ({
     });
   };
 
-  // ✅ SORT
+  // SORT
   const handleSort = (key) => {
     let direction = "asc";
-
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     }
-
     setSortConfig({ key, direction });
   };
 
@@ -99,7 +106,7 @@ const Transactions = ({
 
   return (
     <div className="space-y-5">
-      {/* ✅ TOAST */}
+      {/* TOAST */}
       {showToast && (
         <div className="fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded shadow z-50">
           Transaction added successfully!
@@ -118,7 +125,7 @@ const Transactions = ({
         {isAdmin && (
           <button
             onClick={() => setShowModal(true)}
-            className="bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+            className="bg-purple-600 text-white px-4 py-2 rounded-lg"
           >
             + Add Transaction
           </button>
@@ -161,32 +168,29 @@ const Transactions = ({
 
       {/* TABLE */}
       <div className="bg-white rounded-2xl shadow overflow-hidden">
-        {/* HEADER ROW */}
+        {/* HEADER */}
         <div className="grid grid-cols-4 px-6 py-3 text-xs font-semibold text-gray-500 border-b">
           <span
             onClick={() => handleSort("description")}
-            className="flex items-center gap-1 cursor-pointer"
+            className="cursor-pointer flex items-center gap-1"
           >
             DESCRIPTION <ArrowUpDown size={14} />
           </span>
-
           <span
             onClick={() => handleSort("category")}
-            className="flex items-center gap-1 cursor-pointer"
+            className="cursor-pointer flex items-center gap-1"
           >
             CATEGORY <ArrowUpDown size={14} />
           </span>
-
           <span
             onClick={() => handleSort("date")}
-            className="flex items-center gap-1 cursor-pointer"
+            className="cursor-pointer flex items-center gap-1"
           >
             DATE <ArrowUpDown size={14} />
           </span>
-
           <span
             onClick={() => handleSort("amount")}
-            className="text-right flex items-center justify-end gap-1 cursor-pointer"
+            className="cursor-pointer text-right flex items-center justify-end gap-1"
           >
             AMOUNT <ArrowUpDown size={14} />
           </span>
@@ -194,77 +198,79 @@ const Transactions = ({
 
         {/* DATA */}
         <div>
-          {sortedTransactions.map((t, index) => (
-            <div
-              key={t.id}
-              onClick={() => setActiveRow(index)}
-              className="grid grid-cols-4 px-6 py-4 items-center border-b hover:bg-gray-50 cursor-pointer"
-            >
-              {/* DESCRIPTION */}
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-9 h-9 flex items-center justify-center rounded-full ${
-                    t.type === "income"
-                      ? "bg-green-100 text-green-600"
-                      : "bg-red-100 text-red-500"
-                  }`}
-                >
-                  {t.type === "income" ? (
-                    <ArrowDownLeft size={16} />
-                  ) : (
-                    <ArrowUpRight size={16} />
-                  )}
+          {sortedTransactions.map((t) => {
+            const displayDate = getRandomDate(); // ✅ random date
+
+            return (
+              <div
+                key={t.id}
+                className="grid grid-cols-4 px-6 py-4 items-center border-b hover:bg-gray-50 cursor-pointer group"
+              >
+                {/* DESCRIPTION */}
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 flex items-center justify-center rounded-full ${
+                      t.type === "income"
+                        ? "bg-green-100 text-green-600"
+                        : "bg-red-100 text-red-500"
+                    }`}
+                  >
+                    {t.type === "income" ? (
+                      <ArrowDownLeft size={16} />
+                    ) : (
+                      <ArrowUpRight size={16} />
+                    )}
+                  </div>
+                  <span className="font-medium text-gray-900">
+                    {t.description}
+                  </span>
                 </div>
 
-                <span className="font-medium text-gray-900">
-                  {t.description}
-                </span>
+                {/* CATEGORY */}
+                <div>
+                  <span className="px-3 py-1 text-xs bg-gray-100 rounded-full text-gray-700">
+                    {t.category}
+                  </span>
+                </div>
+
+                {/* DATE */}
+                <div className="text-gray-500 text-sm">{displayDate}</div>
+
+                {/* AMOUNT + ACTIONS */}
+                <div className="flex justify-end items-center gap-3">
+                  <span
+                    className={`font-semibold ${
+                      t.type === "income" ? "text-green-600" : "text-gray-900"
+                    }`}
+                  >
+                    {t.type === "income" ? "+" : "-"}₹{t.amount}
+                  </span>
+
+                  {isAdmin && (
+                    <div className="hidden group-hover:flex items-center gap-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onUpdateTransaction(t); // ✅ FIXED
+                        }}
+                      >
+                        <Pencil size={16} />
+                      </button>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteTransaction(t.id);
+                        }}
+                      >
+                        <Trash2 size={16} className="text-red-500" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-
-              {/* CATEGORY */}
-              <div>
-                <span className="px-3 py-1 text-xs bg-gray-100 rounded-full text-gray-700">
-                  {t.category}
-                </span>
-              </div>
-
-              {/* DATE */}
-              <div className="text-gray-500 text-sm">{t.date}</div>
-
-              {/* AMOUNT + ACTIONS */}
-              <div className="flex justify-end items-center gap-3">
-                <span
-                  className={`font-semibold ${
-                    t.type === "income" ? "text-green-600" : "text-gray-900"
-                  }`}
-                >
-                  {t.type === "income" ? "+" : "-"}₹{t.amount}
-                </span>
-
-                {isAdmin && activeRow === index && (
-                  <>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onUpdateTransaction(t);
-                      }}
-                    >
-                      <Pencil size={16} />
-                    </button>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteTransaction(t.id);
-                      }}
-                    >
-                      <Trash2 size={16} className="text-red-500" />
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -278,7 +284,7 @@ const Transactions = ({
               <input
                 type="text"
                 name="description"
-                placeholder="e.g. Coffee at Starbucks"
+                placeholder="e.g. Coffee"
                 value={formData.description}
                 onChange={handleChange}
                 required

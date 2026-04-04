@@ -8,7 +8,7 @@ import { useFinanceData } from "./hooks/useFinanceData";
 
 function App() {
   const [currentRole, setCurrentRole] = useState("viewer");
-  const [sidebarOpen, setSidebarOpen] = useState(false); // ✅ fixed duplicate
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState("dashboard");
   const [darkMode, setDarkMode] = useState(false);
 
@@ -24,22 +24,20 @@ function App() {
     deleteTransaction,
   } = useFinanceData(mockTransactions);
 
-  // ✅ Save role
   useEffect(() => {
     localStorage.setItem("financeDashboardRole", currentRole);
   }, [currentRole]);
 
-  // ✅ DYNAMIC SIDEBAR (responsive)
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
-        setSidebarOpen(true); // desktop → open
+        setSidebarOpen(true);
       } else {
-        setSidebarOpen(false); // mobile → closed
+        setSidebarOpen(false);
       }
     };
 
-    handleResize(); // run once
+    handleResize();
     window.addEventListener("resize", handleResize);
 
     return () => window.removeEventListener("resize", handleResize);
@@ -49,7 +47,6 @@ function App() {
 
   return (
     <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
-      {/* ✅ Overlay (click outside to close) */}
       {sidebarOpen && window.innerWidth < 768 && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -57,7 +54,6 @@ function App() {
         />
       )}
 
-      {/* ✅ Sidebar */}
       <Sidebar
         currentRole={currentRole}
         setCurrentRole={setCurrentRole}
@@ -68,7 +64,6 @@ function App() {
         setDarkMode={setDarkMode}
       />
 
-      {/* ✅ Mobile toggle button */}
       {window.innerWidth < 768 && (
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -78,11 +73,15 @@ function App() {
         </button>
       )}
 
-      {/* ✅ Main Content */}
       <div
-        className={`flex-1 p-6 transition-all duration-300 ${sidebarOpen ? "ml-72" : ""}`}
+        className={`flex-1 p-6 transition-all duration-300 ${
+          sidebarOpen ? "ml-72" : ""
+        }`}
       >
-        {activePage === "dashboard" && <DashboardPage summary={summary} />}
+        {/* ✅ FIX IS HERE */}
+        {activePage === "dashboard" && (
+          <DashboardPage summary={summary} setActivePage={setActivePage} />
+        )}
 
         {activePage === "transactions" && (
           <Transactions
