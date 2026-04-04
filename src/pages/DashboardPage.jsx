@@ -13,7 +13,7 @@ import {
 import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
 
 const DashboardPage = ({ setActivePage }) => {
-  // ✅ added prop
+  // added prop
 
   const data = [
     { name: "Jan", income: 6800, expense: 2700 },
@@ -175,7 +175,7 @@ const DashboardPage = ({ setActivePage }) => {
                 activeIndex={activeIndex}
                 onMouseEnter={onPieEnter}
                 onMouseLeave={onPieLeave}
-                activeOuterRadius={95} // 🔥 THIS MAKES POP EFFECT
+                activeOuterRadius={95} //  THIS MAKES POP EFFECT
               >
                 {pieData.map((entry, index) => (
                   <Cell key={index} fill={entry.color} />
@@ -212,7 +212,7 @@ const DashboardPage = ({ setActivePage }) => {
             <p className="text-sm text-gray-500">Latest activity</p>
           </div>
 
-          {/* ✅ FIXED */}
+          {/*  FIXED */}
           <span
             onClick={() => setActivePage("transactions")}
             className="text-purple-600 text-sm cursor-pointer"

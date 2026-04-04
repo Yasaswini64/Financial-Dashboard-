@@ -29,7 +29,7 @@ This project focuses on clean UI, smooth user experience, and responsiveness acr
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 - `components/` → reusable UI components
 - `pages/` → main page layouts
@@ -73,7 +73,7 @@ This project was built to practice:
 
 ---
 
-## 📌 Notes
+## Notes
 
 - This project uses mock data (no backend yet)
 - Can be extended with APIs or database integration

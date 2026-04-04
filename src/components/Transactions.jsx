@@ -55,12 +55,12 @@ const Transactions = ({
 
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
-  // ✅ HANDLE INPUT CHANGE
+  //  HANDLE INPUT CHANGE
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // ✅ HANDLE SUBMIT (ADD + EDIT)
+  // HANDLE SUBMIT (ADD + EDIT)
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -406,7 +406,7 @@ const Transactions = ({
         </div>
       </div>
 
-      {/* ⛔ REST OF YOUR CODE UNCHANGED */}
+      {/*  REST OF YOUR CODE UNCHANGED */}
       {/* ================= MOBILE VIEW ================= */}
       <div className="space-y-3 md:hidden">
         {sortedTransactions.map((t) => {

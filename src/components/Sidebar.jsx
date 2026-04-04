@@ -94,7 +94,7 @@ const Sidebar = ({
 
       {/* BOTTOM */}
       <div className="p-5 border-t border-gray-100 dark:border-gray-700">
-        {/* ✅ ROLE HIGHLIGHT FIX */}
+        {/*  ROLE HIGHLIGHT FIX */}
         <p className="text-xs font-semibold text-purple-600 mb-3 tracking-wide">
           ROLE
         </p>

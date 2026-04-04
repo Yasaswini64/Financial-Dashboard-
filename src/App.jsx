@@ -25,12 +25,12 @@ function App() {
     deleteTransaction,
   } = useFinanceData(mockTransactions);
 
-  // ✅ Save role
+  //  Save role
   useEffect(() => {
     localStorage.setItem("financeDashboardRole", currentRole);
   }, [currentRole]);
 
-  // ✅ Handle resize properly
+  // Handle resize properly
   useEffect(() => {
     const handleResize = () => {
       const desktop = window.innerWidth >= 768;
@@ -43,7 +43,7 @@ function App() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ✅ Lock background scroll on mobile
+  //  Lock background scroll on mobile
   useEffect(() => {
     if (!isDesktop && sidebarOpen) {
       document.body.style.overflow = "hidden";
@@ -56,7 +56,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
-      {/* ✅ Overlay (click anywhere closes sidebar) */}
+      {/*  Overlay (click anywhere closes sidebar) */}
       {!isDesktop && sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -64,7 +64,7 @@ function App() {
         />
       )}
 
-      {/* ✅ Sidebar */}
+      {/* Sidebar */}
       <Sidebar
         currentRole={currentRole}
         setCurrentRole={setCurrentRole}
@@ -75,11 +75,11 @@ function App() {
         setDarkMode={setDarkMode}
       />
 
-      {/* ✅ Mobile Toggle Button */}
+      {/* Mobile Toggle Button */}
       {!isDesktop && (
         <button
           onClick={(e) => {
-            e.stopPropagation(); // 🔥 IMPORTANT FIX
+            e.stopPropagation(); // IMPORTANT FIX
             setSidebarOpen(!sidebarOpen);
           }}
           className="fixed top-4 left-4 z-50 p-2 bg-gray-200 dark:bg-gray-700 rounded-md shadow"
@@ -92,7 +92,7 @@ function App() {
       <div
         onClick={() => {
           if (!isDesktop && sidebarOpen) {
-            setSidebarOpen(false); // 🔥 CLOSE ON CLICK ANYWHERE
+            setSidebarOpen(false); //  CLOSE ON CLICK ANYWHERE
           }
         }}
         className={`flex-1 p-6 pt-16 md:pt-6 transition-all duration-300 ${
