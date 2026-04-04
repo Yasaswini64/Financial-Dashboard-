@@ -10,7 +10,7 @@ import {
 } from "recharts";
 import SummaryCard from "./SummaryCard";
 
-const DashboardOverview = ({ summary }) => {
+const DashboardOverview = ({ summary = {} }) => {
   const trendData = [
     { month: "Jan", balance: 2450 },
     { month: "Feb", balance: 2800 },
@@ -19,7 +19,7 @@ const DashboardOverview = ({ summary }) => {
     { month: "May", balance: 2980 },
   ];
 
-  const topCategories = summary?.spendingByCategory
+  const topCategories = summary.spendingByCategory
     ? Object.entries(summary.spendingByCategory)
         .sort(([, a], [, b]) => b - a)
         .slice(0, 3)
@@ -32,21 +32,21 @@ const DashboardOverview = ({ summary }) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <SummaryCard
           title="Total Balance"
-          value={summary.totalBalance}
+          value={summary.totalBalance || 0}
           change={250}
           trend="up"
           className="border-t-4 border-t-blue-500"
         />
         <SummaryCard
           title="Total Income"
-          value={summary.totalIncome}
+          value={summary.totalIncome || 0}
           change={500}
           trend="up"
           className="border-t-4 border-t-green-500"
         />
         <SummaryCard
           title="Total Expenses"
-          value={summary.totalExpenses}
+          value={summary.totalExpenses || 0}
           change={-150}
           trend="down"
           className="border-t-4 border-t-red-500"
@@ -85,21 +85,29 @@ const DashboardOverview = ({ summary }) => {
           </h3>
 
           <div className="space-y-3">
-            {topCategories.map(({ category, amount }) => (
-              <div
-                key={category}
-                className="flex items-center justify-between list-item"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-gradient-to-r from-purple-400 to-pink-400" />
-                  <span className="font-medium text-gray-900">{category}</span>
-                </div>
+            {topCategories.length > 0 ? (
+              topCategories.map(({ category, amount }) => (
+                <div
+                  key={category}
+                  className="flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-gradient-to-r from-purple-400 to-pink-400" />
+                    <span className="font-medium text-gray-900">
+                      {category}
+                    </span>
+                  </div>
 
-                <span className="font-semibold text-gray-900">
-                  ₹{amount.toLocaleString()}
-                </span>
-              </div>
-            ))}
+                  <span className="font-semibold text-gray-900">
+                    ₹{amount.toLocaleString()}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-500 text-sm">
+                No spending data available
+              </p>
+            )}
           </div>
         </div>
       </div>

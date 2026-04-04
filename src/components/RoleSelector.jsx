@@ -1,10 +1,12 @@
 import React from "react";
 
-const RoleSelector = ({ currentRole, onRoleChange }) => {
+const RoleSelector = ({ currentRole = "viewer", onRoleChange }) => {
   const roles = [
     { value: "viewer", label: "Viewer", description: "Read-only access" },
     { value: "admin", label: "Admin", description: "Full access + editing" },
   ];
+
+  const selectedRole = roles.find((r) => r.value === currentRole) || roles[0];
 
   return (
     <div className="flex flex-col sm:flex-row gap-3 items-center bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-sm border border-gray-200">
@@ -27,7 +29,7 @@ const RoleSelector = ({ currentRole, onRoleChange }) => {
 
       <select
         value={currentRole}
-        onChange={(e) => onRoleChange(e.target.value)}
+        onChange={(e) => onRoleChange?.(e.target.value)}
         className="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-medium text-sm min-w-[120px]"
       >
         {roles.map((role) => (
@@ -44,7 +46,7 @@ const RoleSelector = ({ currentRole, onRoleChange }) => {
             : "bg-blue-100 text-blue-800 border border-blue-200"
         }`}
       >
-        {roles.find((r) => r.value === currentRole)?.description}
+        {selectedRole.description}
       </div>
     </div>
   );

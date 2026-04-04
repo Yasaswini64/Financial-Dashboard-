@@ -1,315 +1,350 @@
 import React, { useState } from "react";
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
+  Pencil,
+  Trash2,
+  ArrowUpDown,
+} from "lucide-react";
 
 const Transactions = ({
   transactions,
   filters,
   onSearch,
   onFilterChange,
-  onSort,
-  isAdmin,
   onAddTransaction,
   onUpdateTransaction,
   onDeleteTransaction,
-  summary,
+  isAdmin,
 }) => {
-  // ✅ ADDED STATE (no existing code touched)
-  const [showForm, setShowForm] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  // ✅ STATES
+  const [showModal, setShowModal] = useState(false);
+  const [activeRow, setActiveRow] = useState(null);
+  const [showToast, setShowToast] = useState(false);
+
   const [formData, setFormData] = useState({
     description: "",
-    amount: "",
     type: "expense",
+    amount: "",
+    category: "Food & Dining",
+    date: "",
+  });
+
+  const [sortConfig, setSortConfig] = useState({
+    key: "",
+    direction: "asc",
+  });
+
+  // ✅ INPUT
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // ✅ SUBMIT
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!formData.description || !formData.amount || !formData.date) {
+      return;
+    }
+
+    onAddTransaction({
+      ...formData,
+      amount:
+        formData.type === "expense"
+          ? -Math.abs(formData.amount)
+          : Math.abs(formData.amount),
+    });
+
+    setShowModal(false);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
+
+    setFormData({
+      description: "",
+      type: "expense",
+      amount: "",
+      category: "Food & Dining",
+      date: "",
+    });
+  };
+
+  // ✅ SORT
+  const handleSort = (key) => {
+    let direction = "asc";
+
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+
+    setSortConfig({ key, direction });
+  };
+
+  const sortedTransactions = [...transactions].sort((a, b) => {
+    if (!sortConfig.key) return 0;
+
+    let valA = a[sortConfig.key];
+    let valB = b[sortConfig.key];
+
+    if (sortConfig.key === "amount") {
+      valA = Number(valA);
+      valB = Number(valB);
+    }
+
+    if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+    if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+
+    return 0;
   });
 
   return (
-    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
-      {/* Title */}
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">
-        Recent Transactions
-      </h2>
+    <div className="space-y-5">
+      {/* ✅ TOAST */}
+      {showToast && (
+        <div className="fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded shadow z-50">
+          Transaction added successfully!
+        </div>
+      )}
 
-      {/* ✅ BUTTON (ONLY onClick changed) */}
-      {isAdmin && (
-        <div className="flex justify-end mb-3">
+      {/* HEADER */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Transactions</h1>
+          <p className="text-gray-500 text-sm">
+            {transactions.length} transactions found
+          </p>
+        </div>
+
+        {isAdmin && (
           <button
-            onClick={() => setShowForm(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
+            onClick={() => setShowModal(true)}
+            className="bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
           >
             + Add Transaction
           </button>
-        </div>
-      )}
-
-      {/* Filters */}
-      <div className="flex gap-3 mb-4 flex-wrap">
-        <input
-          type="text"
-          placeholder="Search"
-          value={filters.search}
-          onChange={(e) => onSearch(e.target.value)}
-          className="px-3 py-2 border rounded-lg text-sm w-40 focus:outline-none focus:ring-2 focus:ring-blue-400"
-        />
-
-        <select
-          value={filters.category}
-          onChange={(e) => onFilterChange("category", e.target.value)}
-          className="px-3 py-2 border rounded-lg text-sm"
-        >
-          <option value="">All Categories</option>
-          <option value="Food & Dining">Food & Dining</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Transportation">Transportation</option>
-          <option value="Bills & Utilities">Bills & Utilities</option>
-          <option value="Entertainment">Entertainment</option>
-        </select>
-
-        <select
-          value={filters.type}
-          onChange={(e) => onFilterChange("type", e.target.value)}
-          className="px-3 py-2 border rounded-lg text-sm"
-        >
-          <option value="">All Types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-        </select>
-      </div>
-
-      {/* Sort */}
-      <div className="flex items-center gap-4 mb-3 text-sm">
-        <button
-          onClick={() => onSort("date")}
-          className="px-3 py-1 rounded-md bg-blue-100 text-blue-600 font-medium"
-        >
-          Date ↓
-        </button>
-
-        <button
-          onClick={() => onSort("amount")}
-          className="text-gray-500 hover:text-gray-700"
-        >
-          Amount
-        </button>
-      </div>
-
-      {/* Transactions List */}
-      <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-        {transactions.length === 0 ? (
-          <div className="text-center text-gray-500 py-6">
-            No transactions found
-          </div>
-        ) : (
-          transactions.map((t) => (
-            <div
-              key={t.id}
-              className="flex items-start justify-between p-3 rounded-lg hover:bg-gray-50 transition"
-            >
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-xs px-2 py-1 rounded-full ${
-                      t.type === "income"
-                        ? "bg-green-100 text-green-600"
-                        : "bg-red-100 text-red-600"
-                    }`}
-                  >
-                    {t.type === "income" ? "+ Income" : "- Expense"}
-                  </span>
-
-                  <div
-                    className={`w-3 h-3 rounded-full ${
-                      t.category === "Food & Dining"
-                        ? "bg-violet-500"
-                        : t.category === "Shopping"
-                          ? "bg-amber-500"
-                          : t.category === "Transportation"
-                            ? "bg-emerald-500"
-                            : t.category === "Bills & Utilities"
-                              ? "bg-blue-500"
-                              : t.category === "Entertainment"
-                                ? "bg-pink-500"
-                                : "bg-gray-400"
-                    }`}
-                  />
-
-                  <span className="text-sm font-medium text-gray-900">
-                    {t.merchant}
-                  </span>
-                </div>
-
-                <p className="text-sm text-gray-600 mt-1">{t.description}</p>
-
-                <p className="text-xs text-gray-400 mt-1">
-                  {new Date(t.date).toLocaleDateString()}
-                </p>
-              </div>
-
-              <div className="text-right">
-                <span
-                  className={`text-sm font-semibold ${
-                    t.type === "income" ? "text-green-600" : "text-red-600"
-                  }`}
-                >
-                  ₹{t.amount}
-                </span>
-              </div>
-            </div>
-          ))
         )}
       </div>
 
-      {/* Footer */}
-      <div className="flex justify-between text-sm text-gray-500 mt-3">
-        <span>{transactions.length} transactions</span>
-        <span className="font-medium text-gray-700">
-          Total: ₹{summary?.totalBalance}
-        </span>
-      </div>
-      {showSuccess && (
-        <div className="fixed top-6 right-6 bg-green-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50">
-          <span className="text-xl">✔</span>
+      {/* SEARCH + FILTERS */}
+      <div className="flex flex-wrap gap-3">
+        <input
+          type="text"
+          placeholder="Search transactions..."
+          onChange={(e) => onSearch(e.target.value)}
+          className="flex-1 min-w-[250px] px-4 py-2 rounded-xl border border-gray-200 bg-white shadow-sm"
+        />
 
-          <span className="text-sm font-medium">
-            Transaction added successfully
+        <select
+          onChange={(e) => onFilterChange("type", e.target.value)}
+          className="px-4 py-2 rounded-xl border border-gray-200 bg-white shadow-sm"
+        >
+          <option>All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+
+        <select
+          onChange={(e) => onFilterChange("category", e.target.value)}
+          className="px-4 py-2 rounded-xl border border-gray-200 bg-white shadow-sm"
+        >
+          <option>All Categories</option>
+          <option>Food & Dining</option>
+          <option>Travel</option>
+          <option>Healthcare</option>
+          <option>Education</option>
+        </select>
+
+        <select className="px-4 py-2 rounded-xl border border-gray-200 bg-white shadow-sm">
+          <option>All Time</option>
+        </select>
+      </div>
+
+      {/* TABLE */}
+      <div className="bg-white rounded-2xl shadow overflow-hidden">
+        {/* HEADER ROW */}
+        <div className="grid grid-cols-4 px-6 py-3 text-xs font-semibold text-gray-500 border-b">
+          <span
+            onClick={() => handleSort("description")}
+            className="flex items-center gap-1 cursor-pointer"
+          >
+            DESCRIPTION <ArrowUpDown size={14} />
+          </span>
+
+          <span
+            onClick={() => handleSort("category")}
+            className="flex items-center gap-1 cursor-pointer"
+          >
+            CATEGORY <ArrowUpDown size={14} />
+          </span>
+
+          <span
+            onClick={() => handleSort("date")}
+            className="flex items-center gap-1 cursor-pointer"
+          >
+            DATE <ArrowUpDown size={14} />
+          </span>
+
+          <span
+            onClick={() => handleSort("amount")}
+            className="text-right flex items-center justify-end gap-1 cursor-pointer"
+          >
+            AMOUNT <ArrowUpDown size={14} />
           </span>
         </div>
-      )}
-      {showForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-6 w-[400px] shadow-xl">
-            {/* Header */}
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">
-                Add Transaction
-              </h3>
-              <button
-                onClick={() => setShowForm(false)}
-                className="text-gray-400 hover:text-gray-600 text-xl"
-              >
-                ×
-              </button>
-            </div>
 
-            {/* Description */}
-            <div className="mb-4">
-              <label className="text-sm text-gray-700">Description</label>
+        {/* DATA */}
+        <div>
+          {sortedTransactions.map((t, index) => (
+            <div
+              key={t.id}
+              onClick={() => setActiveRow(index)}
+              className="grid grid-cols-4 px-6 py-4 items-center border-b hover:bg-gray-50 cursor-pointer"
+            >
+              {/* DESCRIPTION */}
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-9 h-9 flex items-center justify-center rounded-full ${
+                    t.type === "income"
+                      ? "bg-green-100 text-green-600"
+                      : "bg-red-100 text-red-500"
+                  }`}
+                >
+                  {t.type === "income" ? (
+                    <ArrowDownLeft size={16} />
+                  ) : (
+                    <ArrowUpRight size={16} />
+                  )}
+                </div>
+
+                <span className="font-medium text-gray-900">
+                  {t.description}
+                </span>
+              </div>
+
+              {/* CATEGORY */}
+              <div>
+                <span className="px-3 py-1 text-xs bg-gray-100 rounded-full text-gray-700">
+                  {t.category}
+                </span>
+              </div>
+
+              {/* DATE */}
+              <div className="text-gray-500 text-sm">{t.date}</div>
+
+              {/* AMOUNT + ACTIONS */}
+              <div className="flex justify-end items-center gap-3">
+                <span
+                  className={`font-semibold ${
+                    t.type === "income" ? "text-green-600" : "text-gray-900"
+                  }`}
+                >
+                  {t.type === "income" ? "+" : "-"}₹{t.amount}
+                </span>
+
+                {isAdmin && activeRow === index && (
+                  <>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUpdateTransaction(t);
+                      }}
+                    >
+                      <Pencil size={16} />
+                    </button>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteTransaction(t.id);
+                      }}
+                    >
+                      <Trash2 size={16} className="text-red-500" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* MODAL */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-96 shadow-lg">
+            <h2 className="text-lg font-semibold mb-4">Add Transaction</h2>
+
+            <form onSubmit={handleSubmit} className="space-y-3">
               <input
                 type="text"
+                name="description"
                 placeholder="e.g. Coffee at Starbucks"
                 value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                className="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-purple-400 outline-none"
+                onChange={handleChange}
+                required
+                className="w-full border p-2 rounded"
               />
-            </div>
 
-            {/* Type + Amount */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div>
-                <label className="text-sm text-gray-700">Type</label>
+              <div className="flex gap-2">
                 <select
+                  name="type"
                   value={formData.type}
-                  onChange={(e) =>
-                    setFormData({ ...formData, type: e.target.value })
-                  }
-                  className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                  onChange={handleChange}
+                  className="w-1/2 border p-2 rounded"
                 >
                   <option value="expense">Expense</option>
                   <option value="income">Income</option>
                 </select>
-              </div>
 
-              <div>
-                <label className="text-sm text-gray-700">Amount (₹)</label>
                 <input
                   type="number"
-                  placeholder="0.00"
+                  name="amount"
                   value={formData.amount}
-                  onChange={(e) =>
-                    setFormData({ ...formData, amount: e.target.value })
-                  }
-                  className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                  onChange={handleChange}
+                  required
+                  className="w-1/2 border p-2 rounded"
                 />
               </div>
-            </div>
 
-            {/* Category + Date */}
-            <div className="grid grid-cols-2 gap-3 mb-5">
-              <div>
-                <label className="text-sm text-gray-700">Category</label>
+              <div className="flex gap-2">
                 <select
-                  onChange={(e) =>
-                    setFormData({ ...formData, category: e.target.value })
-                  }
-                  className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className="w-1/2 border p-2 rounded"
                 >
                   <option>Food & Dining</option>
                   <option>Shopping</option>
-                  <option>Transportation</option>
-                  <option>Bills & Utilities</option>
                   <option>Entertainment</option>
                 </select>
-              </div>
 
-              <div>
-                <label className="text-sm text-gray-700">Date</label>
                 <input
                   type="date"
-                  onChange={(e) =>
-                    setFormData({ ...formData, date: e.target.value })
-                  }
-                  className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                  className="w-1/2 border p-2 rounded"
                 />
               </div>
-            </div>
 
-            {/* Buttons */}
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200"
-              >
-                Cancel
-              </button>
+              <div className="flex justify-end gap-2 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="px-4 py-2 border rounded"
+                >
+                  Cancel
+                </button>
 
-              <button
-                onClick={() => {
-                  if (!formData.description || !formData.amount) return;
-
-                  onAddTransaction({
-                    id: Date.now(),
-                    description: formData.description,
-                    amount: Number(formData.amount),
-                    type: formData.type,
-                    category: formData.category || "Other",
-                    date: formData.date || new Date().toISOString(),
-                    merchant: "Manual Entry",
-                  });
-
-                  setShowForm(false);
-                  setShowSuccess(true); // ✅ ADD THIS
-
-                  setFormData({
-                    description: "",
-                    amount: "",
-                    type: "expense",
-                  });
-
-                  // auto hide after 2 sec
-                  setTimeout(() => setShowSuccess(false), 2000);
-
-                  setShowForm(false);
-                  setFormData({
-                    description: "",
-                    amount: "",
-                    type: "expense",
-                  });
-                }}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700"
-              >
-                Add Transaction
-              </button>
-            </div>
+                <button
+                  type="submit"
+                  className="bg-purple-600 text-white px-4 py-2 rounded"
+                >
+                  Add Transaction
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

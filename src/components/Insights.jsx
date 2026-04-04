@@ -1,211 +1,182 @@
 import React from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  TrendingDown,
+  BarChart3,
+  Calendar,
+  Repeat,
+  TrendingUp,
+  Target,
+} from "lucide-react";
 
-const Insights = ({ transactions, summary }) => {
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "INR",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const spendingData = summary?.spendingByCategory
-    ? Object.entries(summary.spendingByCategory)
-        .filter(([_, value]) => value > 0)
-        .map(([name, value]) => ({ name, value }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 6)
-    : [];
-
-  const COLORS = [
-    "#0088FE",
-    "#00C49F",
-    "#FFBB28",
-    "#FF8042",
-    "#8884d8",
-    "#82ca9d",
-    "#ffc658",
-    "#ff7300",
+const Insights = () => {
+  const data = [
+    { month: "Jan", income: 6700, expense: 2700 },
+    { month: "Feb", income: 6000, expense: 2800 },
+    { month: "Mar", income: 5600, expense: 2200 },
+    { month: "Apr", income: 5100, expense: 2800 },
+    { month: "May", income: 6800, expense: 3100 },
+    { month: "Jun", income: 5300, expense: 3100 },
+    { month: "Jul", income: 6000, expense: 2300 },
+    { month: "Aug", income: 5200, expense: 2900 },
+    { month: "Sep", income: 6000, expense: 3600 },
+    { month: "Oct", income: 5400, expense: 2800 },
+    { month: "Nov", income: 6100, expense: 2600 },
+    { month: "Dec", income: 6300, expense: 2900 },
   ];
 
-  const highestSpendingCategory = spendingData[0];
-  const totalTransactions = transactions.length;
-
-  const avgTransaction =
-    totalTransactions > 0
-      ? (summary.totalExpenses / totalTransactions).toFixed(0)
-      : 0;
-
-  const incomeVsExpenseRatio =
-    summary.totalIncome > 0
-      ? ((summary.totalIncome / summary.totalExpenses) * 100).toFixed(0)
-      : 0;
-
-  const savingsRate =
-    summary.totalIncome > 0
-      ? ((summary.totalBalance / summary.totalIncome) * 100).toFixed(1)
-      : 0;
-
-  const insights = [
-    {
-      title: "Highest Spending Category",
-      value: highestSpendingCategory
-        ? `${highestSpendingCategory.name}`
-        : "None",
-      amount: highestSpendingCategory
-        ? formatCurrency(highestSpendingCategory.value)
-        : "₹0",
-      icon: "🍽️",
-      color: "from-orange-400 to-yellow-500",
-    },
-    {
-      title: "Savings Rate",
-      value: `${savingsRate}%`,
-      amount: "Of total income",
-      icon: "🐷",
-      color: "from-teal-400 to-green-500",
-    },
-    {
-      title: "Total Transactions",
-      value: totalTransactions.toLocaleString(),
-      amount: formatCurrency(summary.totalExpenses),
-      icon: "📊",
-      color: "from-blue-400 to-indigo-500",
-    },
-    {
-      title: "Avg Transaction Size",
-      value: formatCurrency(avgTransaction),
-      amount: `${avgTransaction}% of expenses`,
-      icon: "💰",
-      color: "from-green-400 to-emerald-500",
-    },
-    {
-      title: "Income Ratio",
-      value: `${incomeVsExpenseRatio}x`,
-      amount: `Income covers ${incomeVsExpenseRatio}x expenses`,
-      icon: "📈",
-      color: "from-purple-400 to-pink-500",
-    },
+  const categories = [
+    { name: "Rent", value: 21600, color: "#6D5BD0" },
+    { name: "Healthcare", value: 3254, color: "#22C55E" },
+    { name: "Travel", value: 2677, color: "#F97316" },
+    { name: "Education", value: 2437, color: "#EC4899" },
+    { name: "Shopping", value: 1891, color: "#3B82F6" },
+    { name: "Food & Dining", value: 808, color: "#A855F7" },
+    { name: "Transportation", value: 524, color: "#EF4444" },
+    { name: "Entertainment", value: 464, color: "#10B981" },
   ];
+
+  const maxValue = Math.max(...categories.map((c) => c.value));
 
   return (
-    <div className="card">
-      <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Insights</h2>
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div>
+        <h1 className="text-3xl font-bold">Insights</h1>
+        <p className="text-gray-500">
+          Key observations from your financial data
+        </p>
+      </div>
 
-      {/* GRAPH + LEGEND */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        {/* Graph */}
-        <div className="card">
-          <h3 className="text-sm font-semibold text-gray-900 mb-2">
-            🥧 Spending Distribution
-          </h3>
+      {/* TOP CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <Card
+          icon={<TrendingDown />}
+          title="HIGHEST SPENDING CATEGORY"
+          main="Rent"
+          sub="₹21,600 total"
+          bg="bg-red-100 text-red-500"
+        />
 
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={spendingData}
-                cx="50%"
-                cy="50%"
-                innerRadius={85}
-                outerRadius={125}
-                dataKey="value"
-              >
-                {spendingData.map((entry, index) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
+        <Card
+          icon={<BarChart3 />}
+          title="AVERAGE MONTHLY SPEND"
+          main="₹2,867"
+          sub="Across all months"
+          bg="bg-orange-100 text-orange-500"
+        />
+
+        <Card
+          icon={<Calendar />}
+          title="BEST SAVINGS MONTH"
+          main="January 2025"
+          sub="Saved ₹3,918"
+          bg="bg-green-100 text-green-500"
+        />
+
+        <Card
+          icon={<Repeat />}
+          title="MOST FREQUENT TRANSACTION"
+          main="TechCorp Inc."
+          sub="12 occurrences"
+          bg="bg-purple-100 text-purple-500"
+        />
+
+        <Card
+          icon={<TrendingUp />}
+          title="LARGEST SINGLE EXPENSE"
+          main="₹1,800"
+          sub="Apartment Complex"
+          bg="bg-red-100 text-red-500"
+        />
+
+        <Card
+          icon={<Target />}
+          title="SPENDING TREND"
+          main="-7.0%"
+          sub="Last 3 months vs previous 3"
+          bg="bg-green-100 text-green-500"
+        />
+      </div>
+
+      {/* BOTTOM */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* BAR CHART */}
+        <div className="bg-white p-6 rounded-2xl shadow">
+          <h3 className="font-semibold">Monthly Comparison</h3>
+          <p className="text-sm text-gray-500 mb-4">
+            Income vs Expenses by month
+          </p>
+
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={data}>
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip
+                formatter={(value) => `₹${Number(value).toLocaleString()}`}
+              />
+              <Bar dataKey="income" fill="#6D5BD0" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="expense" fill="#EF4444" radius={[6, 6, 0, 0]} />
+            </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Legend */}
-        <div className="space-y-2">
-          {spendingData.map((item, index) => {
-            const percent = (
-              (item.value / summary.totalExpenses) *
-              100
-            ).toFixed(1);
+        {/* CATEGORY RANKING */}
+        <div className="bg-white p-6 rounded-2xl shadow">
+          <h3 className="font-semibold">Category Ranking</h3>
+          <p className="text-sm text-gray-500 mb-4">
+            Expense categories by total spend
+          </p>
 
-            return (
-              <div
-                key={item.name}
-                className="flex justify-between items-center text-sm list-item"
-              >
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{
-                      backgroundColor: COLORS[index % COLORS.length],
-                    }}
-                  />
-                  <span className="text-gray-700">{item.name}</span>
+          <div className="space-y-4">
+            {categories.map((c, i) => (
+              <div key={c.name}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>
+                    {i + 1}. {c.name}
+                  </span>
+                  <span className="font-medium">
+                    ₹{c.value.toLocaleString()}
+                  </span>
                 </div>
 
-                <span className="font-medium text-gray-900">{percent}%</span>
+                <div className="w-full bg-gray-200 h-2 rounded-full">
+                  <div
+                    className="h-2 rounded-full"
+                    style={{
+                      width: `${(c.value / maxValue) * 100}%`,
+                      background: c.color,
+                    }}
+                  />
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {insights.map((insight, index) => (
-          <div key={insight.title} className="card">
-            <div className="flex items-start justify-between mb-3">
-              <div
-                className={`p-2 rounded-lg bg-gradient-to-r ${insight.color}`}
-              >
-                <span>{insight.icon}</span>
-              </div>
-
-              <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">
-                  {insight.value}
-                </p>
-                <p className="text-xs text-gray-500">{insight.amount}</p>
-              </div>
-            </div>
-
-            <h4 className="font-semibold text-gray-900 text-sm mb-2">
-              {insight.title}
-            </h4>
-
-            <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className={`h-full bg-gradient-to-r ${insight.color}`}
-                style={{
-                  width: `${Math.min((index + 1) * 20, 80)}%`,
-                }}
-              />
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
-
-      {/* Bottom */}
-      <div className="space-y-2 mt-4">
-        {/* Monthly Growth */}
-        <div className="card bg-emerald-50 border border-emerald-200">
-          <h4 className="font-semibold text-emerald-900">Monthly Growth</h4>
-          <p className="text-lg font-bold text-emerald-700">+18.2%</p>
-        </div>
-
-        {/* Quick Tip */}
-        <div className="card bg-yellow-50 border border-yellow-200">
-          <h4 className="font-semibold text-yellow-900 mb-1">💡 Quick Tip</h4>
-          <p className="text-sm text-gray-700">
-            Your top spending category is{" "}
-            <span className="font-semibold text-orange-600">
-              {highestSpendingCategory?.name || "Food & Dining"}
-            </span>
-          </p>
         </div>
       </div>
     </div>
   );
 };
+
+/* REUSABLE CARD */
+const Card = ({ icon, title, main, sub, bg }) => (
+  <div className="bg-white p-5 rounded-2xl shadow">
+    <div
+      className={`w-10 h-10 flex items-center justify-center rounded-xl mb-3 ${bg}`}
+    >
+      {icon}
+    </div>
+    <p className="text-xs text-gray-500 font-semibold">{title}</p>
+    <h2 className="text-lg font-bold">{main}</h2>
+    <p className="text-sm text-gray-500">{sub}</p>
+  </div>
+);
 
 export default Insights;
