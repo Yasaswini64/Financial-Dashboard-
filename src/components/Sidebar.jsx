@@ -42,14 +42,13 @@ const Sidebar = ({
       <div className="p-5">
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-purple-500 to-indigo-500 text-white rounded-xl font-bold">
-            F
-          </div>
-
           <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            <h1 className="text-lg font-bold bg-gradient-to-r from-purple-600 to-indigo-500 bg-clip-text text-transparent tracking-tight">
               Finance Dashboard
-            </h2>
+            </h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Smart Financial Tracker
+            </p>
           </div>
         </div>
 
