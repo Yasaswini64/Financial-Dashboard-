@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   XAxis,
   YAxis,
@@ -42,7 +42,24 @@ const DashboardPage = ({ setActivePage }) => {
   ];
 
   const formatCurrency = (val) => `₹${Number(val).toLocaleString("en-IN")}`;
+  const [activeIndex, setActiveIndex] = useState(null);
+  const onPieEnter = (_, index) => {
+    setActiveIndex(index);
+  };
 
+  const onPieLeave = () => {
+    setActiveIndex(null);
+  };
+  const CustomTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-gray-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg">
+          {payload[0].name}: {payload[0].value}%
+        </div>
+      );
+    }
+    return null;
+  };
   return (
     <div className="space-y-6">
       {/* HEADER */}
@@ -144,15 +161,24 @@ const DashboardPage = ({ setActivePage }) => {
           <p className="text-sm text-gray-500 mb-4">Top expense categories</p>
 
           <div className="flex items-center gap-6">
-            <PieChart width={200} height={200}>
+            <PieChart width={320} height={220}>
+              <Tooltip content={<CustomTooltip />} />
               <Pie
                 data={pieData}
-                innerRadius={60}
-                outerRadius={90}
                 dataKey="value"
+                nameKey="name"
+                cx="45%"
+                cy="50%"
+                isAnimationActive={false}
+                innerRadius={75}
+                outerRadius={110}
+                activeIndex={activeIndex}
+                onMouseEnter={onPieEnter}
+                onMouseLeave={onPieLeave}
+                activeOuterRadius={95} // 🔥 THIS MAKES POP EFFECT
               >
-                {pieData.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
+                {pieData.map((entry, index) => (
+                  <Cell key={index} fill={entry.color} />
                 ))}
               </Pie>
             </PieChart>

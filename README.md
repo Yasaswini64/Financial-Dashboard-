@@ -1,44 +1,94 @@
-# Finance Dashboard UI
+# Finance Dashboard
 
-## Overview
+A simple and interactive finance dashboard built to track income, expenses, and overall financial insights.
+This project focuses on clean UI, smooth user experience, and responsiveness across devices.
 
-This project is a frontend finance dashboard built using React. It allows users to track transactions, view financial summaries, and gain insights into spending patterns.
+---
 
 ## Features
 
-- Dashboard overview with balance, income, and expenses
-- Interactive charts (trend + spending breakdown)
-- Transaction management with search, filter, and sorting
-- Role-based UI (Admin / Viewer)
-- Insights like savings rate and top spending category
-- Responsive design for different screen sizes
+- 📊 Dashboard with balance, income, expenses, and savings
+- 📈 Visual charts (bar chart, pie chart, trends)
+- 💳 Transactions management
+  - Add new transaction
+  - Edit existing transaction
+  - Delete transaction
+
+- 🔍 Search and filter transactions
+- 📱 Fully responsive (mobile + desktop)
+- 👤 Role-based access (Admin / Viewer)
+
+---
 
 ## Tech Stack
 
-- React (Vite)
+- React.js
 - Tailwind CSS
-- Recharts
+- Recharts (for charts)
+- JavaScript (ES6+)
 
-## State Management
+---
 
-Custom hook (`useFinanceData`) is used to manage:
+## 📂 Project Structure
 
-- Transactions
-- Filters
-- Sorting
-- Role-based behavior
+- `components/` → reusable UI components
+- `pages/` → main page layouts
+- `hooks/` → custom logic (state handling)
+- `data/` → mock data
+- `App.jsx` → main app controller
+
+---
 
 ## How to Run
 
 1. Clone the repository
-2. Run `npm install`
-3. Run `npm run dev`
+2. Install dependencies
 
-## Notes
+   ```
+   npm install
+   ```
 
-- Data is mocked (no backend)
-- LocalStorage is used for persistence
+3. Start the project
+
+   ```
+   npm run dev
+   ```
+
+4. Open in browser
+
+   ```
+   http://localhost:5173
+   ```
+
+---
+
+## Purpose
+
+This project was built to practice:
+
+- Frontend development with React
+- State management using hooks
+- Building responsive UI
+- Working with charts and data visualization
+
+---
+
+## 📌 Notes
+
+- This project uses mock data (no backend yet)
+- Can be extended with APIs or database integration
+
+---
+
+## Future Improvements
+
+- Backend integration (Spring Boot / Node.js)
+- Authentication system
+- Export reports (PDF / Excel)
+- More advanced analytics
+
+---
 
 ## Author
 
-Yasaswini
+Built by Yasaswini

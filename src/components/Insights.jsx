@@ -109,14 +109,17 @@ const Insights = () => {
       {/* BOTTOM */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* BAR CHART */}
-        <div className="bg-white p-6 rounded-2xl shadow">
+        <div className="bg-white px-5 py-4 rounded-2xl shadow">
           <h3 className="font-semibold">Monthly Comparison</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-gray-500 mb-2">
             Income vs Expenses by month
           </p>
 
           <ResponsiveContainer width="95%" height={300}>
-            <BarChart data={data}>
+            <BarChart
+              data={data}
+              margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+            >
               <XAxis dataKey="month" />
               <YAxis />
               <Tooltip
@@ -129,13 +132,13 @@ const Insights = () => {
         </div>
 
         {/* CATEGORY RANKING */}
-        <div className="bg-white p-6 rounded-2xl shadow">
+        <div className="bg-white px-5 py-4 rounded-2xl shadow">
           <h3 className="font-semibold">Category Ranking</h3>
           <p className="text-sm text-gray-500 mb-4">
             Expense categories by total spend
           </p>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {categories.map((c, i) => (
               <div key={c.name}>
                 <div className="flex justify-between text-sm mb-1">
