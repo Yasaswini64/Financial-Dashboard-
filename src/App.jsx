@@ -11,6 +11,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState("dashboard");
   const [darkMode, setDarkMode] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
 
   const {
     filteredTransactions,
@@ -24,45 +25,46 @@ function App() {
     deleteTransaction,
   } = useFinanceData(mockTransactions);
 
+  // ✅ Save role
   useEffect(() => {
     localStorage.setItem("financeDashboardRole", currentRole);
   }, [currentRole]);
 
+  // ✅ Handle resize properly
   useEffect(() => {
     const handleResize = () => {
-      const isDesktop = window.innerWidth >= 768;
-
-      // only update if needed (prevents flicker/glitch)
-      setSidebarOpen((prev) => {
-        if (isDesktop && !prev) return true;
-        if (!isDesktop && prev) return false;
-        return prev;
-      });
+      const desktop = window.innerWidth >= 768;
+      setIsDesktop(desktop);
+      setSidebarOpen(desktop);
     };
 
     handleResize();
-
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  // ✅ Lock background scroll on mobile
   useEffect(() => {
-    if (sidebarOpen && window.innerWidth < 768) {
+    if (!isDesktop && sidebarOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
     }
-  }, [sidebarOpen]);
+  }, [sidebarOpen, isDesktop]);
+
   const isAdmin = currentRole === "admin";
 
   return (
     <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
-      {sidebarOpen && window.innerWidth < 768 && (
+      {/* ✅ Overlay (click anywhere closes sidebar) */}
+      {!isDesktop && sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/20 z-30"
+          className="fixed inset-0 z-40"
         />
       )}
 
+      {/* ✅ Sidebar */}
       <Sidebar
         currentRole={currentRole}
         setCurrentRole={setCurrentRole}
@@ -73,19 +75,28 @@ function App() {
         setDarkMode={setDarkMode}
       />
 
-      {window.innerWidth < 768 && (
+      {/* ✅ Mobile Toggle Button */}
+      {!isDesktop && (
         <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="fixed top-4 left-2 z-50 p-2 bg-gray-200 dark:bg-gray-700 rounded-md shadow"
+          onClick={(e) => {
+            e.stopPropagation(); // 🔥 IMPORTANT FIX
+            setSidebarOpen(!sidebarOpen);
+          }}
+          className="fixed top-4 left-4 z-50 p-2 bg-gray-200 dark:bg-gray-700 rounded-md shadow"
         >
           ☰
         </button>
       )}
 
-      {/* ✅ ONLY CHANGE: added pt-16 md:pt-6 */}
+      {/* ✅ Main Content */}
       <div
+        onClick={() => {
+          if (!isDesktop && sidebarOpen) {
+            setSidebarOpen(false); // 🔥 CLOSE ON CLICK ANYWHERE
+          }
+        }}
         className={`flex-1 p-6 pt-16 md:pt-6 transition-all duration-300 ${
-          sidebarOpen ? "ml-72" : ""
+          isDesktop && sidebarOpen ? "ml-72" : ""
         }`}
       >
         {activePage === "dashboard" && (

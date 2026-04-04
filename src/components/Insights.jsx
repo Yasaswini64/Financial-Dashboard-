@@ -115,7 +115,7 @@ const Insights = () => {
             Income vs Expenses by month
           </p>
 
-          <ResponsiveContainer width="100%" height={260}>
+          <ResponsiveContainer width="95%" height={300}>
             <BarChart data={data}>
               <XAxis dataKey="month" />
               <YAxis />
