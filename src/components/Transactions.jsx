@@ -268,9 +268,11 @@ const Transactions = ({
 
                 <div>
                   <p className="font-medium text-gray-900">{t.description}</p>
-                  <p className="text-xs text-gray-500">
-                    {t.category} • {date}
-                  </p>
+                  <div className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
+                    <span className="whitespace-nowrap">{t.category}</span>
+                    <span className="hidden sm:inline">•</span>
+                    <span className="whitespace-nowrap">{date}</span>
+                  </div>
                 </div>
               </div>
 
