@@ -67,7 +67,7 @@ function App() {
       {window.innerWidth < 768 && (
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="fixed top-4 left-4 z-50 p-2 bg-gray-200 dark:bg-gray-700 rounded"
+          className="fixed top-4 left-2 z-50 p-2 bg-gray-200 dark:bg-gray-700 rounded-md shadow"
         >
           ☰
         </button>
