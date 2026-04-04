@@ -376,7 +376,8 @@ const Transactions = ({
           </button>
 
           {openTime && (
-            <div className="absolute top-12 right-0 w-full min-w-max bg-white rounded-xl shadow-md p-2 z-50">
+            <div className="absolute top-12 left-0 md:right-0 md:left-auto w-48 max-w-[90vw] bg-white rounded-xl shadow-md p-2 z-50">
+              {" "}
               {[
                 "All Time",
                 "Last 7 Days",
