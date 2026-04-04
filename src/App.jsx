@@ -73,12 +73,12 @@ function App() {
         </button>
       )}
 
+      {/* ✅ ONLY CHANGE: added pt-16 md:pt-6 */}
       <div
-        className={`flex-1 p-6 transition-all duration-300 ${
+        className={`flex-1 p-6 pt-16 md:pt-6 transition-all duration-300 ${
           sidebarOpen ? "ml-72" : ""
         }`}
       >
-        {/* ✅ FIX IS HERE */}
         {activePage === "dashboard" && (
           <DashboardPage summary={summary} setActivePage={setActivePage} />
         )}
