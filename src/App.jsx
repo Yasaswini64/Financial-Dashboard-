@@ -30,19 +30,28 @@ function App() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setSidebarOpen(true);
-      } else {
-        setSidebarOpen(false);
-      }
+      const isDesktop = window.innerWidth >= 768;
+
+      // only update if needed (prevents flicker/glitch)
+      setSidebarOpen((prev) => {
+        if (isDesktop && !prev) return true;
+        if (!isDesktop && prev) return false;
+        return prev;
+      });
     };
 
     handleResize();
-    window.addEventListener("resize", handleResize);
 
+    window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
+  useEffect(() => {
+    if (sidebarOpen && window.innerWidth < 768) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+  }, [sidebarOpen]);
   const isAdmin = currentRole === "admin";
 
   return (
